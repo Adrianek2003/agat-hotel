@@ -134,12 +134,20 @@
 
 .room-card__footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
   margin-top: auto;
   padding-top: 18px;
   border-top: 1px solid var(--border-glass);
+}
+
+.room-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .room-card__price {

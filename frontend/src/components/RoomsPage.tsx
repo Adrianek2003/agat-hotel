@@ -6,6 +6,7 @@ import "./RoomsPage.css";
 interface Props {
   onBook: BookRoom;
   onNavigate: Navigate;
+  onViewRoom: (roomId: string) => void;
 }
 
 type RoomFilter = "all" | "available";
@@ -14,7 +15,7 @@ function floorLabel(number: string): string {
   return number.startsWith("0") ? "Parter" : `${number[0]}. piętro`;
 }
 
-function RoomsPage({ onBook, onNavigate }: Props) {
+function RoomsPage({ onBook, onNavigate, onViewRoom }: Props) {
   const [filter, setFilter] = useState<RoomFilter>("all");
 
   const rooms = useMemo(
@@ -105,14 +106,23 @@ function RoomsPage({ onBook, onNavigate }: Props) {
                   <strong>{room.price} zł</strong>
                   <span>/ noc</span>
                 </p>
-                <button
-                  type="button"
-                  className="btn btn--primary btn--sm"
-                  disabled={!room.available}
-                  onClick={() => onBook(room.id)}
-                >
-                  {room.available ? "Zarezerwuj" : "Niedostępny"}
-                </button>
+                <div className="room-card__actions">
+                  <button
+                    type="button"
+                    className="btn btn--ghost btn--sm"
+                    onClick={() => onViewRoom(room.id)}
+                  >
+                    Zobacz 3D
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--primary btn--sm"
+                    disabled={!room.available}
+                    onClick={() => onBook(room.id)}
+                  >
+                    {room.available ? "Zarezerwuj" : "Niedostępny"}
+                  </button>
+                </div>
               </div>
             </article>
           ))}

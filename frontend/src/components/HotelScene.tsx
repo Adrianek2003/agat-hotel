@@ -21,12 +21,13 @@ import "./HotelScene.css";
 interface Props {
   onBack: () => void;
   onBook: BookRoom;
+  onViewRoom: (roomId: string) => void;
 }
 
 const HOVER_COLOR = new Color3(0.3, 0.64, 1);
 const SELECTED_COLOR = new Color3(1, 0.78, 0.38);
 
-function HotelScene({ onBack, onBook }: Props) {
+function HotelScene({ onBack, onBook, onViewRoom }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const clearSelectionRef = useRef<() => void>(() => {});
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
@@ -365,14 +366,25 @@ function HotelScene({ onBack, onBook }: Props) {
             ))}
           </ul>
 
-          <button
-            type="button"
-            className="btn btn--primary hotel-panel__book"
-            disabled={!selectedRoom.available}
-            onClick={() => onBook(selectedRoom.id)}
-          >
-            {selectedRoom.available ? "Zarezerwuj ten pokój" : "Pokój niedostępny"}
-          </button>
+          <div className="hotel-panel__actions">
+            <button
+              type="button"
+              className="btn btn--primary hotel-panel__book"
+              onClick={() => onViewRoom(selectedRoom.id)}
+            >
+              Obejrzyj pokój w 3D
+            </button>
+            <button
+              type="button"
+              className="btn btn--ghost hotel-panel__book"
+              disabled={!selectedRoom.available}
+              onClick={() => onBook(selectedRoom.id)}
+            >
+              {selectedRoom.available
+                ? "Zarezerwuj ten pokój"
+                : "Pokój niedostępny"}
+            </button>
+          </div>
         </aside>
       )}
     </div>

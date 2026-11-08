@@ -166,6 +166,11 @@
   font-size: 0.72rem;
 }
 
+.hotel-panel__actions {
+  display: grid;
+  gap: 10px;
+}
+
 .hotel-panel__book {
   width: 100%;
 }

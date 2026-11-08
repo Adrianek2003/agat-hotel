@@ -1,6 +1,7 @@
 export type ViewType =
   | "landing"
   | "hotel"
+  | "room"
   | "rooms"
   | "gallery"
   | "contact"
