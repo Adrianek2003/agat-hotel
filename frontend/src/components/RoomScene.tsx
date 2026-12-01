@@ -62,11 +62,11 @@ const ROOM_STYLES: Record<RoomCategory, RoomStyle> = {
     floor: "#7a553d",
     wood: "#6b4a33",
     darkWood: "#3b2b22",
-    accent: "#4da3ff",
-    accentSoft: "#b9d6f5",
-    fabric: "#314b66",
+    accent: "#c9a646",
+    accentSoft: "#e8d8a8",
+    fabric: "#2f4a3a",
     curtain: "#efe9dd",
-    rug: "#2f4054",
+    rug: "#2c3a2f",
     metal: "#aeb7c2",
     plant: "#3f6b4a",
     pot: "#7b4f3a",
@@ -84,8 +84,8 @@ const ROOM_STYLES: Record<RoomCategory, RoomStyle> = {
     floor: "#6e4b34",
     wood: "#5c3d2b",
     darkWood: "#33251d",
-    accent: "#ffc861",
-    accentSoft: "#f3dfb5",
+    accent: "#d4af37",
+    accentSoft: "#f2d98a",
     fabric: "#6b4b2e",
     curtain: "#f2eadb",
     rug: "#4b3c2e",
@@ -106,8 +106,8 @@ const ROOM_STYLES: Record<RoomCategory, RoomStyle> = {
     floor: "#5f4936",
     wood: "#4f3828",
     darkWood: "#2c211a",
-    accent: "#26e6a4",
-    accentSoft: "#b7ead9",
+    accent: "#48c78e",
+    accentSoft: "#c7e8d7",
     fabric: "#2f5d55",
     curtain: "#f1ece3",
     rug: "#2f4a44",
@@ -118,7 +118,7 @@ const ROOM_STYLES: Record<RoomCategory, RoomStyle> = {
   },
 };
 
-const BEDDING_COLORS = ["#3f6f9a", "#9a5a45", "#4f7d65", "#735a8f"];
+const BEDDING_COLORS = ["#3f6f5a", "#9a5a45", "#6f7d4f", "#8a7a3f"];
 
 function hashString(value: string): number {
   let hash = 0;
@@ -149,19 +149,19 @@ function createLabelMaterial(scene: Scene, room: Room): StandardMaterial {
   );
   const context = texture.getContext();
 
-  context.fillStyle = "#101826";
+  context.fillStyle = "#0a1f16";
   context.fillRect(0, 0, 512, 256);
-  context.strokeStyle = "#ffc861";
+  context.strokeStyle = "#d4af37";
   context.lineWidth = 8;
   context.strokeRect(10, 10, 492, 236);
-  context.fillStyle = "#ffffff";
+  context.fillStyle = "#f8f4e9";
   context.font = "700 108px Arial";
   context.fillText(
     room.number,
     256 - context.measureText(room.number).width / 2,
     142,
   );
-  context.fillStyle = "#ffc861";
+  context.fillStyle = "#d4af37";
   context.font = "600 30px Arial";
   context.fillText(
     "AGAT HOTEL",
@@ -190,9 +190,9 @@ function createArtMaterial(
     true,
   );
   const context = texture.getContext();
-  const colors = [accent, "#e8e1d3", "#ffc861", "#4da3ff"];
+  const colors = [accent, "#e8e1d3", "#d4af37", "#48c78e"];
 
-  context.fillStyle = "#141c2b";
+  context.fillStyle = "#0a1a12";
   context.fillRect(0, 0, 512, 640);
 
   for (let index = 0; index < 5; index++) {
@@ -244,13 +244,13 @@ function createWindowMaterial(scene: Scene): StandardMaterial {
   const context = texture.getContext();
   const sky = context.createLinearGradient(0, 0, 0, 512);
 
-  sky.addColorStop(0, "#08142b");
-  sky.addColorStop(0.55, "#1a4a67");
-  sky.addColorStop(1, "#d7a56d");
+  sky.addColorStop(0, "#06140f");
+  sky.addColorStop(0.55, "#1d4a35");
+  sky.addColorStop(1, "#d7b56d");
   context.fillStyle = sky;
   context.fillRect(0, 0, 512, 512);
 
-  context.fillStyle = "#ffd27a";
+  context.fillStyle = "#f2d98a";
   context.beginPath();
   context.arc(368, 122, 46, 0, Math.PI * 2);
   context.fill();
@@ -445,14 +445,14 @@ function RoomScene({ room, backLabel, onBack, onBook }: Props) {
     const screenMaterial = createMaterial(
       scene,
       "screenMaterial",
-      "#05070c",
+      "#030a07",
       0.2,
     );
-    screenMaterial.emissiveColor = new Color3(0.025, 0.065, 0.12);
+    screenMaterial.emissiveColor = new Color3(0.02, 0.06, 0.04);
 
     const glassMaterial = new StandardMaterial("glassMaterial", scene);
-    glassMaterial.diffuseColor = new Color3(0.25, 0.5, 0.7);
-    glassMaterial.emissiveColor = new Color3(0.03, 0.08, 0.12);
+    glassMaterial.diffuseColor = new Color3(0.2, 0.45, 0.35);
+    glassMaterial.emissiveColor = new Color3(0.03, 0.08, 0.05);
     glassMaterial.specularColor = new Color3(0.7, 0.7, 0.7);
     glassMaterial.alpha = 0.12;
     glassMaterial.backFaceCulling = false;

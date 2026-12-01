@@ -1,4 +1,3 @@
-import heroImage from "../assets/hero.png";
 import "./LandingPage.css";
 
 interface Props {
@@ -92,7 +91,9 @@ function LandingPage({
         <div className="landing-hero__visual" aria-hidden="true">
           <div className="landing-visual">
             <span className="landing-visual__badge">3D</span>
-            <img src={heroImage} alt="" />
+            <span className="landing-visual__mark" aria-hidden="true">
+              A
+            </span>
             <p>Interaktywna wizualizacja hotelu</p>
           </div>
         </div>

@@ -12,7 +12,7 @@
   padding: 0;
   border: 1px solid var(--border-glass);
   border-radius: var(--radius-lg);
-  background: #101729;
+  background: #0a1f16;
   cursor: zoom-in;
   isolation: isolate;
   transition: transform var(--transition), border-color var(--transition),
@@ -67,11 +67,11 @@
 }
 
 .gallery-tile--lobby {
-  background: linear-gradient(135deg, #1c3a63, #4da3ff);
+  background: linear-gradient(135deg, #163d2b, #c9a646);
 }
 
 .gallery-tile--rooms {
-  background: linear-gradient(135deg, #3a2f4f, #8d6cc9);
+  background: linear-gradient(135deg, #3a2f1f, #b08a22);
 }
 
 .gallery-tile--restaurant {
@@ -79,11 +79,11 @@
 }
 
 .gallery-tile--wellness {
-  background: linear-gradient(135deg, #1b3d38, #48b39c);
+  background: linear-gradient(135deg, #143d2b, #6fbf8f);
 }
 
 .gallery-tile--pool {
-  background: linear-gradient(135deg, #12384d, #3bb6d6);
+  background: linear-gradient(135deg, #123d33, #56b6a1);
 }
 
 .gallery-tile--garden {
@@ -99,7 +99,7 @@
   flex-direction: column;
   gap: 4px;
   padding: 22px;
-  background: linear-gradient(to top, rgba(5, 8, 16, 0.9), transparent);
+  background: linear-gradient(to top, rgba(3, 10, 7, 0.92), transparent);
   text-align: left;
 }
 
@@ -134,7 +134,7 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(4, 6, 12, 0.78);
+  background: rgba(2, 7, 5, 0.82);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
@@ -168,7 +168,7 @@
   height: 38px;
   border: 1px solid var(--border-glass);
   border-radius: 50%;
-  background: rgba(8, 12, 24, 0.75);
+  background: rgba(4, 14, 9, 0.78);
   color: var(--text);
   font-size: 1.4rem;
   line-height: 1;
@@ -177,7 +177,7 @@
 }
 
 .gallery-modal__close:hover {
-  background: rgba(8, 12, 24, 0.95);
+  background: rgba(4, 14, 9, 0.96);
 }
 
 .gallery-modal__title {
