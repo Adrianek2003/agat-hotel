@@ -1,56 +1,31 @@
 # agat-hotel
 
-Projekt i implementacja aplikacji webowej dla hotelu z wykorzystaniem silnika
-Babylon.js, React i prostego backendu Express + Prisma.
+Frontendowa aplikacja webowa dla hotelu Agat zbudowana w React, TypeScript,
+Vite i Babylon.js. Projekt jest hostowany na Vercel i nie wymaga backendu ani
+bazy danych.
 
 ## Funkcje
 
 - interaktywna scena 3D hotelu (Babylon.js) z obracaniem i przybliżaniem kamery,
-- klikalne okna pokoi z podświetleniem, panelem szczegółów i przejściem do rezerwacji,
-- lista pokoi z filtrem dostępności (Standard, Deluxe, Apartament),
-- galeria z podglądem powiększenia i plikami wgranymi przez API,
-- strona kontaktu z formularzem zapisywanym w bazie,
-- rezerwacja online z walidacją terminów, dostępności i wyliczeniem kosztu,
+- klikalne okna pokoi z podświetleniem i panelem szczegółów,
+- osobna wizualizacja 3D każdego pokoju (Standard, Deluxe, Apartament),
+- lista pokoi z filtrem dostępności,
+- galeria z podglądem powiększenia,
+- strona kontaktu z walidacją formularza,
+- demonstracyjna rezerwacja z wyliczeniem liczby nocy i kosztu,
 - wspólny layout, nawigacja i responsywny interfejs.
+
+Formularze rezerwacji i kontaktu działają wyłącznie po stronie przeglądarki —
+dane nie są wysyłane na serwer ani trwale zapisywane.
 
 ## Struktura projektu
 
 ```text
 agat-hotel/
-├── frontend/        # React + Vite + Babylon.js
-├── backend/         # Express + TypeScript + Prisma + upload plików
-├── docker-compose.yml  # lokalny PostgreSQL
-└── render.yaml      # wdrożenie backendu na Render
+└── frontend/        # React + Vite + TypeScript + Babylon.js
 ```
 
 ## Uruchamianie lokalne
-
-### 1. Baza danych
-
-Z katalogu głównego uruchom lokalny PostgreSQL:
-
-```bash
-docker compose up -d db
-```
-
-### 2. Backend
-
-```bash
-cd backend
-cp .env.example .env
-npm install
-npm run db:migrate
-npm run db:seed
-npm run dev
-```
-
-API działa pod `http://localhost:4000`. Domyślnie pliki zapisują się lokalnie w
-`backend/uploads/`. Szczegóły, endpointy, konfiguracja S3 i hosting:
-[`backend/README.md`](backend/README.md).
-
-### 3. Frontend
-
-W drugim terminalu:
 
 ```bash
 cd frontend
@@ -59,12 +34,9 @@ npm run dev
 ```
 
 Aplikacja będzie dostępna pod adresem wyświetlonym przez Vite (domyślnie
-`http://localhost:5173`). Lokalnie Vite przekazuje `/api` i `/uploads` do backendu,
-więc `VITE_API_URL` może zostać puste.
+`http://localhost:5173`).
 
 ## Build produkcyjny
-
-Frontend:
 
 ```bash
 cd frontend
@@ -74,21 +46,14 @@ npm run preview
 
 Wynik trafia do `frontend/dist`.
 
-Backend:
+## Wdrożenie na Vercel
 
-```bash
-cd backend
-npm run build
-npm start
-```
+- **Root Directory:** `frontend`
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **Zmienne środowiskowe:** brak
 
-## Wdrożenie
-
-- **Frontend (Vercel):** Root Directory `frontend`, Build Command `npm run build`,
-  Output Directory `dist`. Dodaj zmienną `VITE_API_URL` z adresem backendu.
-- **Backend (Render + Neon):** darmowy wariant z PostgreSQL i S3-compatible
-  Object Storage. Blueprint znajduje się w `render.yaml`, a instrukcja krok po
-  kroku w [`backend/README.md`](backend/README.md#hosting-render--neon-darmowy-wariant).
+Projekt nie korzysta z API, więc nie trzeba ustawiać `VITE_API_URL`.
 
 ## TODO
 
@@ -96,8 +61,6 @@ npm start
 - [x] Wytworzenie prostej sceny 3D
 - [x] Wypracowanie spójnego interfejsu dla użytkownika
 - [x] Klikalne pokoje w scenie 3D i panel szczegółów
-- [x] Backend dla formularzy, bazy danych i plików (Express + Prisma)
-- [x] Podłączenie rezerwacji i kontaktu do API
+- [x] Wizualizacja 3D poszczególnych pokoi
 - [x] Hosting frontendu na Vercel
-- [x] Przygotowanie backendu pod hosting (PostgreSQL + S3 + render.yaml)
-- [ ] Wdrożenie backendu na Render i podłączenie `VITE_API_URL`
+- [ ] Ewentualne podłączenie płatności lub zewnętrznego systemu rezerwacji
