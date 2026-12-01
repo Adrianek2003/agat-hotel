@@ -1,11 +1,16 @@
 # agat-hotel
 
 Frontendowa aplikacja webowa dla hotelu Agat zbudowana w React, TypeScript,
-Vite i Babylon.js. Projekt jest hostowany na Vercel i nie wymaga backendu ani
-bazy danych.
+Vite i Babylon.js. Projekt działa bez backendu i jest przygotowany do hostingu
+na Vercel.
+
+Interfejs utrzymany jest w minimalistycznej stylistyce ciemnej zieleni ze
+złotymi akcentami. Najważniejszym elementem serwisu są interaktywne wizualizacje
+3D hotelu i pokoi.
 
 ## Funkcje
 
+- strona startowa z czytelnym hero, szybkimi skrótami i wejściem do widoku 3D,
 - interaktywna scena 3D hotelu (Babylon.js) z obracaniem i przybliżaniem kamery,
 - klikalne okna pokoi z podświetleniem i panelem szczegółów,
 - osobna wizualizacja 3D każdego pokoju (Standard, Deluxe, Apartament),
@@ -18,11 +23,24 @@ bazy danych.
 Formularze rezerwacji i kontaktu działają wyłącznie po stronie przeglądarki —
 dane nie są wysyłane na serwer ani trwale zapisywane.
 
+## Stack technologiczny
+
+- React 19
+- TypeScript
+- Vite
+- Babylon.js
+- ESLint
+
 ## Struktura projektu
 
 ```text
 agat-hotel/
-└── frontend/        # React + Vite + TypeScript + Babylon.js
+└── frontend/
+    ├── src/
+    │   ├── components/   # widoki, layout i sceny 3D
+    │   ├── data/         # dane pokoi
+    │   └── assets/       # zasoby statyczne
+    └── public/
 ```
 
 ## Uruchamianie lokalne
@@ -35,6 +53,15 @@ npm run dev
 
 Aplikacja będzie dostępna pod adresem wyświetlonym przez Vite (domyślnie
 `http://localhost:5173`).
+
+## Skrypty
+
+```bash
+npm run dev      # serwer developerski Vite
+npm run build    # typecheck + build produkcyjny do dist/
+npm run preview  # podgląd builda produkcyjnego
+npm run lint     # ESLint
+```
 
 ## Build produkcyjny
 
@@ -62,5 +89,7 @@ Projekt nie korzysta z API, więc nie trzeba ustawiać `VITE_API_URL`.
 - [x] Wypracowanie spójnego interfejsu dla użytkownika
 - [x] Klikalne pokoje w scenie 3D i panel szczegółów
 - [x] Wizualizacja 3D poszczególnych pokoi
+- [x] Przebudowa strony startowej na prostszy layout
+- [x] Spójna szata graficzna: ciemna zieleń i złoto
 - [x] Hosting frontendu na Vercel
 - [ ] Ewentualne podłączenie płatności lub zewnętrznego systemu rezerwacji
