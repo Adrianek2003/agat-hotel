@@ -1,57 +1,38 @@
 import { useEffect, useState } from "react";
-import "./GalleryPage.css";
 
 interface GalleryItem {
   id: string;
   title: string;
-  description: string;
   tone: string;
 }
 
 const GALLERY_ITEMS: GalleryItem[] = [
-  {
-    id: "recepcja",
-    title: "Recepcja",
-    description:
-      "Jasna, przeszklona recepcja z widokiem na ogród. Tu zaczyna się każdy pobyt w hotelu Agat.",
-    tone: "lobby",
-  },
-  {
-    id: "pokoje",
-    title: "Pokoje i apartamenty",
-    description:
-      "Ciepłe wnętrza, naturalne materiały i dużo światła. Od Standardu po apartament z tarasem.",
-    tone: "rooms",
-  },
-  {
-    id: "restauracja",
-    title: "Restauracja",
-    description:
-      "Sezonowa kuchnia oparta na lokalnych produktach, serwowana od śniadania do późnej kolacji.",
-    tone: "restaurant",
-  },
-  {
-    id: "wellness",
-    title: "Strefa wellness",
-    description:
-      "Sauna, łaźnia parowa i strefa relaksu, w której można zwolnić po całym dniu.",
-    tone: "wellness",
-  },
-  {
-    id: "basen",
-    title: "Basen",
-    description:
-      "Podgrzewany basen z panoramicznymi oknami i strefą leżakowania dla gości hotelu.",
-    tone: "pool",
-  },
-  {
-    id: "taras",
-    title: "Taras i ogród",
-    description:
-      "Zielona przestrzeń wspólna z miejscami do odpoczynku, spotkań i porannej kawy.",
-    tone: "garden",
-  },
+  { id: "reception", title: "Recepcja", tone: "lobby" },
+  { id: "restaurant", title: "Restauracja", tone: "restaurant" },
+  { id: "wellness", title: "Strefa wellness", tone: "wellness" },
+  { id: "pool", title: "Basen", tone: "pool" },
+  { id: "garden", title: "Taras i ogród", tone: "garden" },
 ];
+
+/**
+ * Zdjęcia są wykrywane przy buildzie — wystarczy wrzucić pliki do
+ * `src/assets/gallery/<kategoria>/`, bez zmian w kodzie.
+ */
+const galleryFiles = import.meta.glob(
+  "../assets/gallery/*/*.{jpg,jpeg,png,webp,avif}",
+  { eager: true, query: "?url", import: "default" },
+) as Record<string, string>;
+
+const IMAGES_BY_CATEGORY: Record<string, string[]> = {};
+for (const path of Object.keys(galleryFiles).sort()) {
+  const category = path.match(/gallery\/([^/]+)\//)?.[1];
+  if (!category) continue;
+  (IMAGES_BY_CATEGORY[category] ??= []).push(galleryFiles[path]);
+}
+
+function imagesFor(id: string): string[] {
+  return IMAGES_BY_CATEGORY[id] ?? [];
+}
 
 function GalleryPage() {
   const [selected, setSelected] = useState<GalleryItem | null>(null);
@@ -67,6 +48,8 @@ function GalleryPage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selected]);
 
+  const selectedImages = selected ? imagesFor(selected.id) : [];
+
   return (
     <section className="page gallery-page">
       <div className="container">
@@ -80,23 +63,39 @@ function GalleryPage() {
         </div>
 
         <div className="gallery-grid">
-          {GALLERY_ITEMS.map((item, index) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`gallery-tile gallery-tile--${item.tone}${
-                index === 0 ? " gallery-tile--featured" : ""
-              }`}
-              onClick={() => setSelected(item)}
-              aria-label={`Powiększ: ${item.title}`}
-            >
-              <span className="gallery-tile__pattern" aria-hidden="true" />
-              <span className="gallery-tile__caption">
-                <span className="gallery-tile__title">{item.title}</span>
-                <span className="gallery-tile__hint">Kliknij, aby powiększyć</span>
-              </span>
-            </button>
-          ))}
+          {GALLERY_ITEMS.map((item, index) => {
+            const images = imagesFor(item.id);
+            const cover = images[0];
+
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`gallery-tile gallery-tile--${item.tone}${
+                  index === 0 ? " gallery-tile--featured" : ""
+                }`}
+                onClick={() => setSelected(item)}
+                aria-label={`Powiększ: ${item.title}`}
+              >
+                {cover ? (
+                  <img
+                    className="gallery-tile__image"
+                    src={cover}
+                    alt={item.title}
+                    loading="lazy"
+                  />
+                ) : (
+                  <span className="gallery-tile__pattern" aria-hidden="true" />
+                )}
+                <span className="gallery-tile__caption">
+                  <span className="gallery-tile__title">{item.title}</span>
+                  <span className="gallery-tile__hint">
+                    Kliknij, aby powiększyć
+                  </span>
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -123,14 +122,34 @@ function GalleryPage() {
               ×
             </button>
 
-            <div className={`gallery-modal__visual gallery-tile--${selected.tone}`}>
-              <span className="gallery-tile__pattern" aria-hidden="true" />
-            </div>
+            {selectedImages.length > 0 ? (
+              <div className="gallery-modal__images">
+                {selectedImages.map((src, index) => (
+                  <img
+                    key={src}
+                    src={src}
+                    alt={`${selected.title} — zdjęcie ${index + 1}`}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div
+                className={`gallery-modal__visual gallery-tile--${selected.tone}`}
+              >
+                <span className="gallery-tile__pattern" aria-hidden="true" />
+              </div>
+            )}
 
             <h2 id="gallery-modal-title" className="gallery-modal__title">
               {selected.title}
             </h2>
-            <p className="gallery-modal__description">{selected.description}</p>
+
+            {selectedImages.length === 0 && (
+              <p className="gallery-modal__note">
+                Zdjęcia dla tej kategorii pojawią się po dodaniu plików do
+                <code> src/assets/gallery/{selected.id}/</code>.
+              </p>
+            )}
           </div>
         </div>
       )}

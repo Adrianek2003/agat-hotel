@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import "./ContactPage.css";
+import { isValidEmail } from "../lib/validation";
 
 type ContactField = "name" | "email" | "topic" | "message";
 
@@ -50,7 +50,7 @@ function validate(form: ContactForm): Partial<Record<ContactField, string>> {
     errors.name = "Podaj imię i nazwisko (min. 3 znaki).";
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+  if (!isValidEmail(form.email)) {
     errors.email = "Podaj poprawny adres e-mail.";
   }
 

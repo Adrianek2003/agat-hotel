@@ -82,15 +82,7 @@ function App() {
 
   return (
     <Layout view={displayView} onNavigate={navigate}>
-      {displayView === "landing" && (
-        <LandingPage
-          onEnter={() => navigate("hotel")}
-          onRooms={() => navigate("rooms")}
-          onGallery={() => navigate("gallery")}
-          onContact={() => navigate("contact")}
-          onBooking={() => navigate("booking")}
-        />
-      )}
+      {displayView === "landing" && <LandingPage onNavigate={navigate} />}
 
       {displayView === "rooms" && (
         <RoomsPage

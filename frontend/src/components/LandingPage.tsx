@@ -1,43 +1,40 @@
-import "./LandingPage.css";
+import type { Navigate, ViewType } from "../types";
 
 interface Props {
-  onEnter: () => void;
-  onRooms: () => void;
-  onGallery: () => void;
-  onContact: () => void;
-  onBooking: () => void;
+  onNavigate: Navigate;
 }
 
-const QUICK_LINKS = [
+const QUICK_LINKS: {
+  number: string;
+  title: string;
+  description: string;
+  action: string;
+  view: ViewType;
+}[] = [
   {
     number: "01",
     title: "Pokoje",
     description: "Sprawdź dostępność i wybierz pokój dla siebie.",
     action: "Zobacz pokoje",
+    view: "rooms",
   },
   {
     number: "02",
     title: "Galeria",
     description: "Zajrzyj do wnętrz i poczuj atmosferę hotelu.",
     action: "Otwórz galerię",
+    view: "gallery",
   },
   {
     number: "03",
     title: "Kontakt",
     description: "Masz pytanie? Jesteśmy do dyspozycji.",
     action: "Napisz do nas",
+    view: "contact",
   },
 ];
 
-function LandingPage({
-  onEnter,
-  onRooms,
-  onGallery,
-  onContact,
-  onBooking,
-}: Props) {
-  const linkHandlers = [onRooms, onGallery, onContact];
-
+function LandingPage({ onNavigate }: Props) {
   return (
     <div className="landing">
       <section className="landing-hero">
@@ -59,14 +56,14 @@ function LandingPage({
             <button
               type="button"
               className="btn btn--primary btn--lg"
-              onClick={onBooking}
+              onClick={() => onNavigate("booking")}
             >
               Zarezerwuj pobyt
             </button>
             <button
               type="button"
               className="btn btn--ghost btn--lg"
-              onClick={onEnter}
+              onClick={() => onNavigate("hotel")}
             >
               Wejdź do hotelu 3D
             </button>
@@ -87,25 +84,15 @@ function LandingPage({
             </div>
           </dl>
         </div>
-
-        <div className="landing-hero__visual" aria-hidden="true">
-          <div className="landing-visual">
-            <span className="landing-visual__badge">3D</span>
-            <span className="landing-visual__mark" aria-hidden="true">
-              A
-            </span>
-            <p>Interaktywna wizualizacja hotelu</p>
-          </div>
-        </div>
       </section>
 
       <section className="landing-links" aria-label="Skróty">
-        {QUICK_LINKS.map((link, index) => (
+        {QUICK_LINKS.map((link) => (
           <button
             key={link.title}
             type="button"
             className="landing-link"
-            onClick={linkHandlers[index]}
+            onClick={() => onNavigate(link.view)}
           >
             <span className="landing-link__number">{link.number}</span>
             <strong>{link.title}</strong>

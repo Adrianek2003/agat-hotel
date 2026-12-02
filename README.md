@@ -39,9 +39,24 @@ agat-hotel/
     ├── src/
     │   ├── components/   # widoki, layout i sceny 3D
     │   ├── data/         # dane pokoi
-    │   └── assets/       # zasoby statyczne
+    │   ├── lib/          # wspólne helpery (walidacja formularzy)
+    │   ├── styles/       # wspólny arkusz powłoki i stron
+    │   └── assets/
+    │       └── gallery/  # zdjęcia galerii (podkatalogi kategorii)
     └── public/
 ```
+
+## Galeria — zdjęcia
+
+Zdjęcia galerii są trzymane w `src/assets/gallery/<kategoria>/` — po jednym
+podkatalogu na kategorię: `reception`, `restaurant`, `wellness`, `pool`,
+`garden`.
+
+Aby dodać zdjęcia, wystarczy wrzucić pliki (`.jpg`, `.jpeg`, `.png`, `.webp`,
+`.avif`) do wybranego podkatalogu — galeria wykrywa je automatycznie przy
+buildzie, bez zmian w kodzie. Pierwsze zdjęcie w katalogu staje się okładką
+kafelka, a wszystkie są widoczne w podglądzie. Gdy kategoria nie ma jeszcze
+zdjęć, wyświetla się kafel z gradientem.
 
 ## Uruchamianie lokalne
 

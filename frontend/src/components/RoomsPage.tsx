@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { ROOMS } from "../data/rooms";
 import type { BookRoom, Navigate } from "../types";
-import "./RoomsPage.css";
 
 interface Props {
   onBook: BookRoom;

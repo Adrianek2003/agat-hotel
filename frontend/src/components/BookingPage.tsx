@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import { getRoomById, ROOMS } from "../data/rooms";
 import type { Room } from "../data/rooms";
 import type { Navigate } from "../types";
-import "./BookingPage.css";
+import { isValidEmail, isValidPhone } from "../lib/validation";
 
 interface Props {
   selectedRoomId: string | null;
@@ -98,11 +98,11 @@ function validate(form: BookingForm): BookingErrors {
     errors.lastName = "Podaj nazwisko.";
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+  if (!isValidEmail(form.email)) {
     errors.email = "Podaj poprawny adres e-mail.";
   }
 
-  if (!/^[+\d][\d\s-]{7,}$/.test(form.phone)) {
+  if (!isValidPhone(form.phone)) {
     errors.phone = "Podaj poprawny numer telefonu.";
   }
 
