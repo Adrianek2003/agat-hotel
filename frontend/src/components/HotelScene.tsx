@@ -46,15 +46,15 @@ function HotelScene({ onBack, onBook, onViewRoom }: Props) {
       "camera",
       Math.PI / 3.2,
       1.02,
-      34,
-      new Vector3(0, 2, 5),
+      42,
+      new Vector3(0, 3.4, 5),
       scene,
     );
     camera.attachControl(canvasRef.current, true);
     camera.upperBetaLimit = Math.PI / 2 - 0.05;
     camera.lowerBetaLimit = 0.3;
-    camera.lowerRadiusLimit = 12;
-    camera.upperRadiusLimit = 60;
+    camera.lowerRadiusLimit = 14;
+    camera.upperRadiusLimit = 72;
     camera.wheelPrecision = 25;
 
     const ambientLight = new HemisphericLight(
@@ -167,12 +167,21 @@ function HotelScene({ onBack, onBook, onViewRoom }: Props) {
     ground.material = groundMat;
     ground.receiveShadows = true;
 
+    // Kondygnacje: parter (strefa wejściowa, bez okien pokoi) + piętra z pokojami.
+    // Najtańsze pokoje (Standard) mają okna dopiero na wysokości pierwszego piętra.
+    const rows = 3;
+    const cols = 5;
+    const groundFloorHeight = 3;
+    const floorStep = 2;
+    const firstRowY = groundFloorHeight + 1;
+    const buildingHeight = firstRowY + (rows - 1) * floorStep + 1.3;
+
     const hotelMain = MeshBuilder.CreateBox(
       "hotelMain",
-      { width: 12, height: 7.2, depth: 7 },
+      { width: 12, height: buildingHeight, depth: 7 },
       scene,
     );
-    hotelMain.position.y = 3.6;
+    hotelMain.position.y = buildingHeight / 2;
     hotelMain.material = wallMat;
     shadows.addShadowCaster(hotelMain);
 
@@ -182,7 +191,7 @@ function HotelScene({ onBack, onBook, onViewRoom }: Props) {
       { width: 12.5, height: 0.5, depth: 7.5 },
       scene,
     );
-    parapet.position.y = 7.05;
+    parapet.position.y = buildingHeight - 0.15;
     parapet.material = sidewalkMat;
     shadows.addShadowCaster(parapet);
 
@@ -191,8 +200,18 @@ function HotelScene({ onBack, onBook, onViewRoom }: Props) {
       { width: 12.4, height: 0.3, depth: 7.4 },
       scene,
     );
-    roof.position.y = 7.4;
+    roof.position.y = buildingHeight + 0.2;
     roof.material = roofMat;
+
+    // Gzyms oddzielający parter od pierwszego piętra (tu zaczynają się okna pokoi).
+    const floorBand = MeshBuilder.CreateBox(
+      "floorBand",
+      { width: 12.2, height: 0.18, depth: 7.2 },
+      scene,
+    );
+    floorBand.position.y = groundFloorHeight;
+    floorBand.material = sidewalkMat;
+    shadows.addShadowCaster(floorBand);
 
     // Drzwi wejściowe: węższe, dwuskrzydłowe, przeszklone.
     const doorWidth = 2.2;
@@ -248,6 +267,25 @@ function HotelScene({ onBack, onBook, onViewRoom }: Props) {
       handle.material = metalMat;
     }
 
+    // Przeszklenia lobby na parterze (nieklikalne — to nie są okna pokoi).
+    for (const side of [-1, 1]) {
+      const lobbyGlass = MeshBuilder.CreateBox(
+        `lobbyWindow_${side}`,
+        { width: 2.4, height: 1.7, depth: 0.12 },
+        scene,
+      );
+      lobbyGlass.position.set(side * 3.6, 1.5, 3.55);
+      lobbyGlass.material = glassMat;
+
+      const lobbyFrame = MeshBuilder.CreateBox(
+        `lobbyFrame_${side}`,
+        { width: 2.6, height: 1.9, depth: 0.06 },
+        scene,
+      );
+      lobbyFrame.position.set(side * 3.6, 1.5, 3.5);
+      lobbyFrame.material = entranceMat;
+    }
+
     // Chodnik od drzwi do alejki.
     const walkway = MeshBuilder.CreateBox(
       "walkway",
@@ -294,22 +332,20 @@ function HotelScene({ onBack, onBook, onViewRoom }: Props) {
 
     const sign = MeshBuilder.CreateBox(
       "sign",
-      { width: 3.8, height: 0.95, depth: 0.12 },
+      { width: 3.2, height: 0.8, depth: 0.12 },
       scene,
     );
-    sign.position.set(0, 5.95, 3.56);
+    sign.position.set(0, 2.5, 3.56);
     sign.material = signMat;
 
     const windowMeshes = new Map<string, Mesh>();
-    const rows = 3;
-    const cols = 5;
 
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         if (r === 0 && c === 2) continue;
 
         const xPos = -4.4 + c * 2.2;
-        const yPos = 1.15 + r * 1.75;
+        const yPos = firstRowY + r * floorStep;
 
         const windowMesh = MeshBuilder.CreateBox(
           `window_${r}_${c}`,
@@ -348,7 +384,7 @@ function HotelScene({ onBack, onBook, onViewRoom }: Props) {
             { width: 0.12, height: 1.25, depth: 1.1 },
             scene,
           );
-          sideWindow.position.set(side * 6, 1.15 + r * 1.75, -2.2 + c * 2.2);
+          sideWindow.position.set(side * 6, firstRowY + r * floorStep, -2.2 + c * 2.2);
           sideWindow.material = glassMat;
         }
       }
