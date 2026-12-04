@@ -194,13 +194,59 @@ function HotelScene({ onBack, onBook, onViewRoom }: Props) {
     roof.position.y = 7.4;
     roof.material = roofMat;
 
-    const entrance = MeshBuilder.CreateBox(
-      "entrance",
-      { width: 3.2, height: 2, depth: 0.4 },
+    // Drzwi wejściowe: węższe, dwuskrzydłowe, przeszklone.
+    const doorWidth = 2.2;
+    const doorHeight = 2.05;
+    const doorZ = 3.62;
+
+    const doorFrameTop = MeshBuilder.CreateBox(
+      "doorFrameTop",
+      { width: doorWidth + 0.32, height: 0.16, depth: 0.18 },
       scene,
     );
-    entrance.position.set(0, 1, 3.6);
-    entrance.material = entranceMat;
+    doorFrameTop.position.set(0, doorHeight + 0.08, doorZ);
+    doorFrameTop.material = entranceMat;
+
+    for (const side of [-1, 1]) {
+      const jamb = MeshBuilder.CreateBox(
+        `doorJamb_${side}`,
+        { width: 0.16, height: doorHeight + 0.16, depth: 0.18 },
+        scene,
+      );
+      jamb.position.set(
+        side * (doorWidth / 2 + 0.08),
+        (doorHeight + 0.16) / 2,
+        doorZ,
+      );
+      jamb.material = entranceMat;
+
+      const leafWidth = doorWidth / 2 - 0.04;
+      const centerX = side * (doorWidth / 4);
+
+      const leaf = MeshBuilder.CreateBox(
+        `doorLeaf_${side}`,
+        { width: leafWidth, height: doorHeight, depth: 0.08 },
+        scene,
+      );
+      leaf.position.set(centerX, doorHeight / 2, doorZ);
+      leaf.material = entranceMat;
+
+      const leafGlass = MeshBuilder.CreateBox(
+        `doorGlass_${side}`,
+        { width: leafWidth - 0.22, height: doorHeight - 0.42, depth: 0.12 },
+        scene,
+      );
+      leafGlass.position.set(centerX, doorHeight / 2 + 0.05, doorZ);
+      leafGlass.material = glassMat;
+
+      const handle = MeshBuilder.CreateCylinder(
+        `doorHandle_${side}`,
+        { height: 0.5, diameter: 0.05, tessellation: 12 },
+        scene,
+      );
+      handle.position.set(side * 0.12, 1, doorZ + 0.12);
+      handle.material = metalMat;
+    }
 
     // Chodnik od drzwi do alejki.
     const walkway = MeshBuilder.CreateBox(
@@ -211,26 +257,7 @@ function HotelScene({ onBack, onBook, onViewRoom }: Props) {
     walkway.position.set(0, 0.08, 4.1);
     walkway.material = pathMat;
 
-    // Zadaszenie nad wejściem podparte kolumnami.
-    const canopy = MeshBuilder.CreateBox(
-      "canopy",
-      { width: 6.4, height: 0.3, depth: 3 },
-      scene,
-    );
-    canopy.position.set(0, 3.5, 5);
-    canopy.material = roofMat;
-    shadows.addShadowCaster(canopy);
-
-    for (const offset of [-2.6, 2.6]) {
-      const column = MeshBuilder.CreateCylinder(
-        `canopyColumn_${offset}`,
-        { height: 3.4, diameter: 0.36, tessellation: 16 },
-        scene,
-      );
-      column.position.set(offset, 1.7, 6.1);
-      column.material = wallMat;
-      shadows.addShadowCaster(column);
-    }
+    // (Zadaszenie nad wejściem usunięte — zasłaniało okna przy klikaniu.)
 
     // Napis z nazwą hotelu nad wejściem.
     const signTexture = new DynamicTexture(
