@@ -3,13 +3,16 @@ import {
   ArcRotateCamera,
   Color3,
   DirectionalLight,
+  DynamicTexture,
   Engine,
   HemisphericLight,
   HighlightLayer,
   MeshBuilder,
   PointerEventTypes,
   Scene,
+  ShadowGenerator,
   StandardMaterial,
+  TransformNode,
   Vector3,
 } from "@babylonjs/core";
 import type { Mesh } from "@babylonjs/core";
@@ -41,16 +44,17 @@ function HotelScene({ onBack, onBook, onViewRoom }: Props) {
 
     const camera = new ArcRotateCamera(
       "camera",
-      Math.PI / 3,
-      Math.PI / 3,
-      22,
-      new Vector3(0, 2.5, 0),
+      Math.PI / 3.2,
+      1.02,
+      34,
+      new Vector3(0, 2, 5),
       scene,
     );
     camera.attachControl(canvasRef.current, true);
     camera.upperBetaLimit = Math.PI / 2 - 0.05;
-    camera.lowerRadiusLimit = 8;
-    camera.upperRadiusLimit = 35;
+    camera.lowerBetaLimit = 0.3;
+    camera.lowerRadiusLimit = 12;
+    camera.upperRadiusLimit = 60;
     camera.wheelPrecision = 25;
 
     const ambientLight = new HemisphericLight(
@@ -69,6 +73,12 @@ function HotelScene({ onBack, onBook, onViewRoom }: Props) {
     );
     sunLight.intensity = 0.85;
     sunLight.diffuse = new Color3(1, 0.92, 0.75);
+    sunLight.position = new Vector3(20, 30, -20);
+
+    const shadows = new ShadowGenerator(1024, sunLight);
+    shadows.useBlurExponentialShadowMap = true;
+    shadows.blurKernel = 32;
+    shadows.darkness = 0.45;
 
     const groundMat = new StandardMaterial("groundMat", scene);
     groundMat.diffuseColor = new Color3(0.55, 0.62, 0.45);
@@ -95,46 +105,168 @@ function HotelScene({ onBack, onBook, onViewRoom }: Props) {
     const trunkMat = new StandardMaterial("trunkMat", scene);
     trunkMat.diffuseColor = new Color3(0.4, 0.25, 0.15);
 
+    const asphaltMat = new StandardMaterial("asphaltMat", scene);
+    asphaltMat.diffuseColor = new Color3(0.24, 0.25, 0.27);
+    asphaltMat.specularColor = new Color3(0.05, 0.05, 0.05);
+
+    const drivewayMat = new StandardMaterial("drivewayMat", scene);
+    drivewayMat.diffuseColor = new Color3(0.32, 0.32, 0.33);
+    drivewayMat.specularColor = new Color3(0.05, 0.05, 0.05);
+
+    const lineMat = new StandardMaterial("lineMat", scene);
+    lineMat.diffuseColor = new Color3(0.93, 0.91, 0.84);
+    lineMat.emissiveColor = new Color3(0.22, 0.21, 0.18);
+
+    const sidewalkMat = new StandardMaterial("sidewalkMat", scene);
+    sidewalkMat.diffuseColor = new Color3(0.8, 0.77, 0.7);
+
+    const curbMat = new StandardMaterial("curbMat", scene);
+    curbMat.diffuseColor = new Color3(0.68, 0.66, 0.6);
+
+    const metalMat = new StandardMaterial("metalMat", scene);
+    metalMat.diffuseColor = new Color3(0.29, 0.3, 0.32);
+    metalMat.specularColor = new Color3(0.45, 0.45, 0.45);
+
+    const lampGlowMat = new StandardMaterial("lampGlowMat", scene);
+    lampGlowMat.diffuseColor = new Color3(0.4, 0.35, 0.25);
+    lampGlowMat.emissiveColor = new Color3(1, 0.82, 0.5);
+
+    const hedgeMat = new StandardMaterial("hedgeMat", scene);
+    hedgeMat.diffuseColor = new Color3(0.24, 0.42, 0.25);
+
+    const bedMat = new StandardMaterial("bedMat", scene);
+    bedMat.diffuseColor = new Color3(0.55, 0.4, 0.26);
+
+    const flowerRedMat = new StandardMaterial("flowerRedMat", scene);
+    flowerRedMat.diffuseColor = new Color3(0.75, 0.26, 0.28);
+
+    const flowerYellowMat = new StandardMaterial("flowerYellowMat", scene);
+    flowerYellowMat.diffuseColor = new Color3(0.88, 0.74, 0.28);
+
+    const carGlassMat = new StandardMaterial("carGlassMat", scene);
+    carGlassMat.diffuseColor = new Color3(0.2, 0.26, 0.3);
+    carGlassMat.specularColor = new Color3(0.6, 0.6, 0.6);
+
+    const tireMat = new StandardMaterial("tireMat", scene);
+    tireMat.diffuseColor = new Color3(0.08, 0.08, 0.09);
+
+    const carColors = [
+      new Color3(0.8, 0.24, 0.24),
+      new Color3(0.28, 0.4, 0.68),
+      new Color3(0.85, 0.85, 0.86),
+      new Color3(0.3, 0.5, 0.4),
+      new Color3(0.85, 0.72, 0.3),
+      new Color3(0.35, 0.36, 0.4),
+    ];
+
     const ground = MeshBuilder.CreateGround(
       "ground",
-      { width: 50, height: 50 },
+      { width: 90, height: 90, subdivisions: 2 },
       scene,
     );
     ground.material = groundMat;
+    ground.receiveShadows = true;
 
     const hotelMain = MeshBuilder.CreateBox(
       "hotelMain",
-      { width: 10, height: 6, depth: 6 },
+      { width: 12, height: 7.2, depth: 7 },
       scene,
     );
-    hotelMain.position.y = 3;
+    hotelMain.position.y = 3.6;
     hotelMain.material = wallMat;
+    shadows.addShadowCaster(hotelMain);
+
+    // Gzyms / parapet wieńczący elewację.
+    const parapet = MeshBuilder.CreateBox(
+      "parapet",
+      { width: 12.5, height: 0.5, depth: 7.5 },
+      scene,
+    );
+    parapet.position.y = 7.05;
+    parapet.material = sidewalkMat;
+    shadows.addShadowCaster(parapet);
 
     const roof = MeshBuilder.CreateBox(
       "roof",
-      { width: 10.4, height: 0.3, depth: 6.4 },
+      { width: 12.4, height: 0.3, depth: 7.4 },
       scene,
     );
-    roof.position.y = 6.15;
+    roof.position.y = 7.4;
     roof.material = roofMat;
 
     const entrance = MeshBuilder.CreateBox(
       "entrance",
-      { width: 3, height: 1.6, depth: 0.6 },
+      { width: 3.2, height: 2, depth: 0.4 },
       scene,
     );
-    entrance.position.set(0, 0.8, 3.1);
+    entrance.position.set(0, 1, 3.6);
     entrance.material = entranceMat;
 
-    for (let index = 0; index < 5; index++) {
-      const slab = MeshBuilder.CreateBox(
-        `path_${index}`,
-        { width: 1.8, height: 0.06, depth: 1.2 },
+    // Chodnik od drzwi do alejki.
+    const walkway = MeshBuilder.CreateBox(
+      "walkway",
+      { width: 4.6, height: 0.06, depth: 7 },
+      scene,
+    );
+    walkway.position.set(0, 0.08, 4.1);
+    walkway.material = pathMat;
+
+    // Zadaszenie nad wejściem podparte kolumnami.
+    const canopy = MeshBuilder.CreateBox(
+      "canopy",
+      { width: 6.4, height: 0.3, depth: 3 },
+      scene,
+    );
+    canopy.position.set(0, 3.5, 5);
+    canopy.material = roofMat;
+    shadows.addShadowCaster(canopy);
+
+    for (const offset of [-2.6, 2.6]) {
+      const column = MeshBuilder.CreateCylinder(
+        `canopyColumn_${offset}`,
+        { height: 3.4, diameter: 0.36, tessellation: 16 },
         scene,
       );
-      slab.position.set(0, 0.03, 4.1 + index * 1.35);
-      slab.material = pathMat;
+      column.position.set(offset, 1.7, 6.1);
+      column.material = wallMat;
+      shadows.addShadowCaster(column);
     }
+
+    // Napis z nazwą hotelu nad wejściem.
+    const signTexture = new DynamicTexture(
+      "signTexture",
+      { width: 512, height: 128 },
+      scene,
+      true,
+    );
+    const signContext = signTexture.getContext();
+    signContext.fillStyle = "#2f2a22";
+    signContext.fillRect(0, 0, 512, 128);
+    signContext.strokeStyle = "#c9a646";
+    signContext.lineWidth = 6;
+    signContext.strokeRect(6, 6, 500, 116);
+    signContext.fillStyle = "#ecd9a6";
+    signContext.font = "700 60px Arial";
+    const signLabel = "AGAT HOTEL";
+    signContext.fillText(
+      signLabel,
+      256 - signContext.measureText(signLabel).width / 2,
+      82,
+    );
+    signTexture.update();
+
+    const signMat = new StandardMaterial("signMat", scene);
+    signMat.diffuseTexture = signTexture;
+    signMat.emissiveTexture = signTexture;
+    signMat.specularColor = new Color3(0, 0, 0);
+
+    const sign = MeshBuilder.CreateBox(
+      "sign",
+      { width: 3.8, height: 0.95, depth: 0.12 },
+      scene,
+    );
+    sign.position.set(0, 5.95, 3.56);
+    sign.material = signMat;
 
     const windowMeshes = new Map<string, Mesh>();
     const rows = 3;
@@ -144,46 +276,282 @@ function HotelScene({ onBack, onBook, onViewRoom }: Props) {
       for (let c = 0; c < cols; c++) {
         if (r === 0 && c === 2) continue;
 
+        const xPos = -4.4 + c * 2.2;
+        const yPos = 1.15 + r * 1.75;
+
         const windowMesh = MeshBuilder.CreateBox(
           `window_${r}_${c}`,
-          { width: 0.9, height: 1.1, depth: 0.1 },
+          { width: 1.1, height: 1.25, depth: 0.12 },
           scene,
         );
-
-        const xPos = -3.6 + c * 1.8;
-        const yPos = 1.3 + r * 1.8;
-
-        windowMesh.position.set(xPos, yPos, 3.01);
+        windowMesh.position.set(xPos, yPos, 3.55);
         windowMesh.material = glassMat;
         windowMeshes.set(windowMesh.name, windowMesh);
+
+        // Rama i parapet okna.
+        const frame = MeshBuilder.CreateBox(
+          `windowFrame_${r}_${c}`,
+          { width: 1.3, height: 1.44, depth: 0.06 },
+          scene,
+        );
+        frame.position.set(xPos, yPos, 3.5);
+        frame.material = sidewalkMat;
+
+        const sill = MeshBuilder.CreateBox(
+          `windowSill_${r}_${c}`,
+          { width: 1.46, height: 0.1, depth: 0.34 },
+          scene,
+        );
+        sill.position.set(xPos, yPos - 0.76, 3.64);
+        sill.material = sidewalkMat;
       }
     }
 
-    const treePositions = [
-      new Vector3(-9, 0, 6),
-      new Vector3(-8, 0, 10),
-      new Vector3(9, 0, 5),
-      new Vector3(8, 0, -6),
-      new Vector3(-7, 0, -8),
-    ];
+    // Okna na elewacjach bocznych.
+    for (const side of [-1, 1]) {
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < 3; c++) {
+          const sideWindow = MeshBuilder.CreateBox(
+            `sideWindow_${side}_${r}_${c}`,
+            { width: 0.12, height: 1.25, depth: 1.1 },
+            scene,
+          );
+          sideWindow.position.set(side * 6, 1.15 + r * 1.75, -2.2 + c * 2.2);
+          sideWindow.material = glassMat;
+        }
+      }
+    }
 
-    treePositions.forEach((pos, index) => {
-      const trunk = MeshBuilder.CreateCylinder(
-        `trunk_${index}`,
-        { height: 1.6, diameter: 0.3 },
+    // --- Otoczenie hotelu: plac, podjazd, droga, parking ---
+
+    // Plac przed wejściem.
+    const plaza = MeshBuilder.CreateBox(
+      "plaza",
+      { width: 20, height: 0.08, depth: 6 },
+      scene,
+    );
+    plaza.position.set(0, 0.02, 6.5);
+    plaza.material = sidewalkMat;
+
+    // Krawężniki placu (z przerwą na podjazd).
+    for (const side of [-1, 1]) {
+      const frontCurb = MeshBuilder.CreateBox(
+        `plazaCurbFront_${side}`,
+        { width: 7, height: 0.18, depth: 0.28 },
         scene,
       );
-      trunk.position.set(pos.x, 0.8, pos.z);
+      frontCurb.position.set(side * 6.5, 0.09, 9.5);
+      frontCurb.material = curbMat;
+
+      const sideCurb = MeshBuilder.CreateBox(
+        `plazaCurbSide_${side}`,
+        { width: 0.28, height: 0.18, depth: 6 },
+        scene,
+      );
+      sideCurb.position.set(side * 10, 0.09, 6.5);
+      sideCurb.material = curbMat;
+
+      // Żywopłot wzdłuż placu.
+      const hedge = MeshBuilder.CreateBox(
+        `hedge_${side}`,
+        { width: 1, height: 0.9, depth: 6 },
+        scene,
+      );
+      hedge.position.set(side * 11, 0.45, 6.5);
+      hedge.material = hedgeMat;
+      shadows.addShadowCaster(hedge);
+    }
+
+    // Podjazd od drogi do placu.
+    const driveway = MeshBuilder.CreateBox(
+      "driveway",
+      { width: 6, height: 0.06, depth: 16 },
+      scene,
+    );
+    driveway.position.set(0, 0.015, 17);
+    driveway.material = drivewayMat;
+
+    // Droga publiczna w poprzek.
+    const road = MeshBuilder.CreateBox(
+      "road",
+      { width: 90, height: 0.06, depth: 6 },
+      scene,
+    );
+    road.position.set(0, 0.012, 27.2);
+    road.material = asphaltMat;
+
+    // Linia przerywana na środku drogi.
+    for (let x = -40; x <= 40; x += 5) {
+      const dash = MeshBuilder.CreateBox(
+        `roadDash_${x}`,
+        { width: 2.4, height: 0.02, depth: 0.18 },
+        scene,
+      );
+      dash.position.set(x, 0.055, 27.2);
+      dash.material = lineMat;
+    }
+
+    // Parking po prawej stronie podjazdu.
+    const parking = MeshBuilder.CreateBox(
+      "parking",
+      { width: 9, height: 0.06, depth: 12 },
+      scene,
+    );
+    parking.position.set(8, 0.015, 15);
+    parking.material = drivewayMat;
+
+    const createCar = (
+      x: number,
+      z: number,
+      rotationY: number,
+      color: Color3,
+    ) => {
+      const carMat = new StandardMaterial(`carMat_${x}_${z}`, scene);
+      carMat.diffuseColor = color;
+      carMat.specularColor = new Color3(0.4, 0.4, 0.4);
+
+      const root = new TransformNode(`car_${x}_${z}`, scene);
+      root.position.set(x, 0, z);
+      root.rotation.y = rotationY;
+
+      const body = MeshBuilder.CreateBox(
+        "carBody",
+        { width: 1.9, height: 0.55, depth: 4.1 },
+        scene,
+      );
+      body.position.y = 0.6;
+      body.material = carMat;
+      body.parent = root;
+      shadows.addShadowCaster(body);
+
+      const cabin = MeshBuilder.CreateBox(
+        "carCabin",
+        { width: 1.7, height: 0.55, depth: 2.1 },
+        scene,
+      );
+      cabin.position.set(0, 1.05, -0.15);
+      cabin.material = carGlassMat;
+      cabin.parent = root;
+      shadows.addShadowCaster(cabin);
+
+      for (const wx of [-0.82, 0.82]) {
+        for (const wz of [-1.3, 1.3]) {
+          const wheel = MeshBuilder.CreateCylinder(
+            "wheel",
+            { height: 0.3, diameter: 0.62, tessellation: 16 },
+            scene,
+          );
+          wheel.rotation.z = Math.PI / 2;
+          wheel.position.set(wx, 0.31, wz);
+          wheel.material = tireMat;
+          wheel.parent = root;
+        }
+      }
+    };
+
+    // Miejsca postojowe i samochody.
+    for (let i = 0; i < 4; i++) {
+      const bayLine = MeshBuilder.CreateBox(
+        `parkingLine_${i}`,
+        { width: 5, height: 0.02, depth: 0.14 },
+        scene,
+      );
+      bayLine.position.set(6, 0.06, 9.65 + i * 2.7);
+      bayLine.material = lineMat;
+
+      createCar(6, 11 + i * 2.7, Math.PI / 2, carColors[i % carColors.length]);
+    }
+    const lastBayLine = MeshBuilder.CreateBox(
+      "parkingLine_last",
+      { width: 5, height: 0.02, depth: 0.14 },
+      scene,
+    );
+    lastBayLine.position.set(6, 0.06, 9.65 + 4 * 2.7);
+    lastBayLine.material = lineMat;
+
+    // Latarnie wzdłuż podjazdu i drogi.
+    const createLamp = (x: number, z: number) => {
+      const pole = MeshBuilder.CreateCylinder(
+        "lampPole",
+        { height: 4.2, diameter: 0.16, tessellation: 12 },
+        scene,
+      );
+      pole.position.set(x, 2.1, z);
+      pole.material = metalMat;
+      shadows.addShadowCaster(pole);
+
+      const head = MeshBuilder.CreateSphere(
+        "lampHead",
+        { diameter: 0.55 },
+        scene,
+      );
+      head.position.set(x, 4.35, z);
+      head.material = lampGlowMat;
+    };
+
+    createLamp(-4.5, 12);
+    createLamp(-4.5, 18);
+    createLamp(-4.5, 24);
+    createLamp(14, 9);
+    createLamp(-14, 31);
+    createLamp(14, 31);
+
+    // Rabaty kwiatowe przy wejściu.
+    for (const side of [-1, 1]) {
+      const bed = MeshBuilder.CreateBox(
+        `flowerBed_${side}`,
+        { width: 4, height: 0.3, depth: 1.6 },
+        scene,
+      );
+      bed.position.set(side * 6.5, 0.15, 5.4);
+      bed.material = bedMat;
+      shadows.addShadowCaster(bed);
+
+      for (let f = 0; f < 5; f++) {
+        const flower = MeshBuilder.CreateSphere(
+          `flower_${side}_${f}`,
+          { diameter: 0.42 },
+          scene,
+        );
+        flower.position.set(
+          side * 6.5 + (-1.6 + f * 0.8),
+          0.42,
+          5.4 + (f % 2 === 0 ? -0.3 : 0.3),
+        );
+        flower.material = f % 2 === 0 ? flowerRedMat : flowerYellowMat;
+      }
+    }
+
+    // Drzewa.
+    const createTree = (x: number, z: number, scale = 1) => {
+      const trunk = MeshBuilder.CreateCylinder(
+        `trunk_${x}_${z}`,
+        { height: 1.6 * scale, diameter: 0.3 * scale, tessellation: 12 },
+        scene,
+      );
+      trunk.position.set(x, 0.8 * scale, z);
       trunk.material = trunkMat;
+      shadows.addShadowCaster(trunk);
 
       const foliage = MeshBuilder.CreateSphere(
-        `foliage_${index}`,
-        { diameter: 2 },
+        `foliage_${x}_${z}`,
+        { diameter: 2.2 * scale, segments: 12 },
         scene,
       );
-      foliage.position.set(pos.x, 2.0, pos.z);
+      foliage.position.set(x, 2.3 * scale, z);
       foliage.material = treeMat;
-    });
+      shadows.addShadowCaster(foliage);
+    };
+
+    createTree(-15, 11, 1.1);
+    createTree(-19, 1, 1);
+    createTree(-15, -10, 1.15);
+    createTree(15, -6, 1.1);
+    createTree(20, 3, 1);
+    createTree(13, -13, 1.15);
+    createTree(-8, -13, 1);
+    createTree(8, -14, 1.05);
+    createTree(0, -15, 1.1);
 
     const highlightLayer = new HighlightLayer("roomHighlight", scene);
     highlightLayer.innerGlow = false;
@@ -227,8 +595,8 @@ function HotelScene({ onBack, onBook, onViewRoom }: Props) {
 
     const focusCamera = (mesh: Mesh) => {
       cameraTarget = mesh.position.clone();
-      cameraRadius = 11;
-      cameraBeta = Math.PI / 2.7;
+      cameraRadius = 13;
+      cameraBeta = Math.PI / 2.9;
     };
 
     clearSelectionRef.current = () => {
