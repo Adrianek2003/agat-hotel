@@ -334,7 +334,7 @@ function RoomScene({ room, backLabel, onBack, onBook }: Props) {
 
     const sunLight = new DirectionalLight(
       "sunLight",
-      new Vector3(0.18, -1, 1),
+      new Vector3(0.18, -1, 0),
       scene,
     );
     sunLight.position = new Vector3(2, 6, -8);
