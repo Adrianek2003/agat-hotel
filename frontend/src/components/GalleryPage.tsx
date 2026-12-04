@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 interface GalleryItem {
   id: string;
@@ -36,19 +36,40 @@ function imagesFor(id: string): string[] {
 
 function GalleryPage() {
   const [selected, setSelected] = useState<GalleryItem | null>(null);
+  const [index, setIndex] = useState(0);
+
+  const images = selected ? imagesFor(selected.id) : [];
+  const count = images.length;
+
+  const close = useCallback(() => setSelected(null), []);
+
+  const open = (item: GalleryItem) => {
+    setSelected(item);
+    setIndex(0);
+  };
+
+  const go = useCallback(
+    (delta: number) => {
+      setIndex((current) => {
+        if (count === 0) return 0;
+        return (current + delta + count) % count;
+      });
+    },
+    [count],
+  );
 
   useEffect(() => {
     if (!selected) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSelected(null);
+      if (event.key === "Escape") close();
+      else if (event.key === "ArrowLeft") go(-1);
+      else if (event.key === "ArrowRight") go(1);
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selected]);
-
-  const selectedImages = selected ? imagesFor(selected.id) : [];
+  }, [selected, close, go]);
 
   return (
     <section className="page gallery-page">
@@ -57,13 +78,13 @@ function GalleryPage() {
           <p className="eyebrow">Galeria</p>
           <h1 className="page-title">Zobacz hotel od środka</h1>
           <p className="page-subtitle">
-            Wybrane przestrzenie hotelu Agat — od recepcji i pokoi, przez
-            restaurację, aż po strefę wellness i ogród.
+            Wybrane przestrzenie hotelu Agat — od recepcji, przez restaurację,
+            aż po strefę wellness i ogród.
           </p>
         </div>
 
         <div className="gallery-grid">
-          {GALLERY_ITEMS.map((item, index) => {
+          {GALLERY_ITEMS.map((item, itemIndex) => {
             const images = imagesFor(item.id);
             const cover = images[0];
 
@@ -72,9 +93,9 @@ function GalleryPage() {
                 key={item.id}
                 type="button"
                 className={`gallery-tile gallery-tile--${item.tone}${
-                  index === 0 ? " gallery-tile--featured" : ""
+                  itemIndex === 0 ? " gallery-tile--featured" : ""
                 }`}
-                onClick={() => setSelected(item)}
+                onClick={() => open(item)}
                 aria-label={`Powiększ: ${item.title}`}
               >
                 {cover ? (
@@ -90,7 +111,9 @@ function GalleryPage() {
                 <span className="gallery-tile__caption">
                   <span className="gallery-tile__title">{item.title}</span>
                   <span className="gallery-tile__hint">
-                    Kliknij, aby powiększyć
+                    {images.length > 1
+                      ? `${images.length} zdjęć · kliknij, aby powiększyć`
+                      : "Kliknij, aby powiększyć"}
                   </span>
                 </span>
               </button>
@@ -103,48 +126,100 @@ function GalleryPage() {
         <div
           className="gallery-modal"
           role="presentation"
-          onClick={() => setSelected(null)}
+          onClick={close}
         >
           <div
-            className="gallery-modal__content"
+            className="gallery-lightbox"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="gallery-modal-title"
+            aria-labelledby="gallery-lightbox-title"
             onClick={(event) => event.stopPropagation()}
           >
             <button
               type="button"
               className="gallery-modal__close"
-              onClick={() => setSelected(null)}
+              onClick={close}
               aria-label="Zamknij podgląd"
               autoFocus
             >
               ×
             </button>
 
-            {selectedImages.length > 0 ? (
-              <div className="gallery-modal__images">
-                {selectedImages.map((src, index) => (
-                  <img
-                    key={src}
-                    src={src}
-                    alt={`${selected.title} — zdjęcie ${index + 1}`}
-                  />
-                ))}
+            {count > 0 ? (
+              <div className="gallery-lightbox__stage">
+                {count > 1 && (
+                  <button
+                    type="button"
+                    className="gallery-lightbox__nav gallery-lightbox__nav--prev"
+                    onClick={() => go(-1)}
+                    aria-label="Poprzednie zdjęcie"
+                  >
+                    ‹
+                  </button>
+                )}
+
+                <img
+                  className="gallery-lightbox__image"
+                  src={images[index]}
+                  alt={`${selected.title} — zdjęcie ${index + 1} z ${count}`}
+                />
+
+                {count > 1 && (
+                  <button
+                    type="button"
+                    className="gallery-lightbox__nav gallery-lightbox__nav--next"
+                    onClick={() => go(1)}
+                    aria-label="Następne zdjęcie"
+                  >
+                    ›
+                  </button>
+                )}
               </div>
             ) : (
               <div
-                className={`gallery-modal__visual gallery-tile--${selected.tone}`}
+                className={`gallery-lightbox__stage gallery-tile--${selected.tone}`}
               >
                 <span className="gallery-tile__pattern" aria-hidden="true" />
               </div>
             )}
 
-            <h2 id="gallery-modal-title" className="gallery-modal__title">
-              {selected.title}
-            </h2>
+            <div className="gallery-lightbox__bar">
+              <h2
+                id="gallery-lightbox-title"
+                className="gallery-lightbox__title"
+              >
+                {selected.title}
+              </h2>
 
-            {selectedImages.length === 0 && (
+              {count > 0 && (
+                <span className="gallery-lightbox__counter">
+                  {index + 1} / {count}
+                </span>
+              )}
+            </div>
+
+            {count > 1 && (
+              <div className="gallery-lightbox__thumbs">
+                {images.map((src, thumbIndex) => (
+                  <button
+                    key={src}
+                    type="button"
+                    className={`gallery-lightbox__thumb${
+                      thumbIndex === index
+                        ? " gallery-lightbox__thumb--active"
+                        : ""
+                    }`}
+                    onClick={() => setIndex(thumbIndex)}
+                    aria-label={`Pokaż zdjęcie ${thumbIndex + 1}`}
+                    aria-current={thumbIndex === index}
+                  >
+                    <img src={src} alt="" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {count === 0 && (
               <p className="gallery-modal__note">
                 Zdjęcia dla tej kategorii pojawią się po dodaniu plików do
                 <code> src/assets/gallery/{selected.id}/</code>.
