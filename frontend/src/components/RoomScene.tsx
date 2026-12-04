@@ -244,18 +244,18 @@ function createWindowMaterial(scene: Scene): StandardMaterial {
   const context = texture.getContext();
   const sky = context.createLinearGradient(0, 0, 0, 512);
 
-  sky.addColorStop(0, "#06140f");
-  sky.addColorStop(0.55, "#1d4a35");
-  sky.addColorStop(1, "#d7b56d");
+  sky.addColorStop(0, "#eaf2f8");
+  sky.addColorStop(0.55, "#dcecf2");
+  sky.addColorStop(1, "#f2e4c4");
   context.fillStyle = sky;
   context.fillRect(0, 0, 512, 512);
 
-  context.fillStyle = "#f2d98a";
+  context.fillStyle = "#f4d98a";
   context.beginPath();
   context.arc(368, 122, 46, 0, Math.PI * 2);
   context.fill();
 
-  context.fillStyle = "#163b3a";
+  context.fillStyle = "#9dbb92";
   context.beginPath();
   context.moveTo(0, 390);
   context.quadraticCurveTo(120, 310, 260, 372);
@@ -265,7 +265,7 @@ function createWindowMaterial(scene: Scene): StandardMaterial {
   context.closePath();
   context.fill();
 
-  context.fillStyle = "#0d292b";
+  context.fillStyle = "#7ea079";
   context.beginPath();
   context.moveTo(0, 455);
   context.quadraticCurveTo(180, 395, 330, 450);
@@ -294,7 +294,7 @@ function RoomScene({ room, backLabel, onBack, onBook }: Props) {
 
     const engine = new Engine(canvasRef.current, true);
     const scene = new Scene(engine);
-    scene.clearColor = new Color4(0.03, 0.04, 0.07, 1);
+    scene.clearColor = new Color4(0.96, 0.93, 0.86, 1);
 
     const style = ROOM_STYLES[room.category];
     const variant = hashString(room.id);
@@ -343,9 +343,9 @@ function RoomScene({ room, backLabel, onBack, onBook }: Props) {
       new Vector3(0, 1, 0),
       scene,
     );
-    ambientLight.intensity = 0.72;
-    ambientLight.diffuse = new Color3(1, 0.95, 0.86);
-    ambientLight.groundColor = new Color3(0.12, 0.1, 0.08);
+    ambientLight.intensity = 0.78;
+    ambientLight.diffuse = new Color3(1, 0.96, 0.88);
+    ambientLight.groundColor = new Color3(0.42, 0.38, 0.3);
 
     const sunLight = new DirectionalLight(
       "sunLight",
@@ -451,8 +451,8 @@ function RoomScene({ room, backLabel, onBack, onBook }: Props) {
     screenMaterial.emissiveColor = new Color3(0.02, 0.06, 0.04);
 
     const glassMaterial = new StandardMaterial("glassMaterial", scene);
-    glassMaterial.diffuseColor = new Color3(0.2, 0.45, 0.35);
-    glassMaterial.emissiveColor = new Color3(0.03, 0.08, 0.05);
+    glassMaterial.diffuseColor = new Color3(0.6, 0.75, 0.72);
+    glassMaterial.emissiveColor = new Color3(0.2, 0.25, 0.22);
     glassMaterial.specularColor = new Color3(0.7, 0.7, 0.7);
     glassMaterial.alpha = 0.12;
     glassMaterial.backFaceCulling = false;

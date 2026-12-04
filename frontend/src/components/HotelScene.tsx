@@ -37,7 +37,7 @@ function HotelScene({ onBack, onBook, onViewRoom }: Props) {
 
     const engine = new Engine(canvasRef.current, true);
     const scene = new Scene(engine);
-    scene.clearColor = new Color3(0.02, 0.05, 0.035).toColor4();
+    scene.clearColor = new Color3(0.96, 0.93, 0.86).toColor4();
 
     const camera = new ArcRotateCamera(
       "camera",
@@ -58,9 +58,9 @@ function HotelScene({ onBack, onBook, onViewRoom }: Props) {
       new Vector3(0, 1, 0),
       scene,
     );
-    ambientLight.intensity = 0.55;
-    ambientLight.diffuse = new Color3(0.85, 0.9, 0.8);
-    ambientLight.groundColor = new Color3(0.03, 0.07, 0.05);
+    ambientLight.intensity = 0.6;
+    ambientLight.diffuse = new Color3(1, 0.97, 0.9);
+    ambientLight.groundColor = new Color3(0.55, 0.5, 0.42);
 
     const sunLight = new DirectionalLight(
       "sunLight",
@@ -71,26 +71,26 @@ function HotelScene({ onBack, onBook, onViewRoom }: Props) {
     sunLight.diffuse = new Color3(1, 0.92, 0.75);
 
     const groundMat = new StandardMaterial("groundMat", scene);
-    groundMat.diffuseColor = new Color3(0.08, 0.2, 0.13);
+    groundMat.diffuseColor = new Color3(0.55, 0.62, 0.45);
 
     const wallMat = new StandardMaterial("wallMat", scene);
-    wallMat.diffuseColor = new Color3(0.85, 0.82, 0.72);
+    wallMat.diffuseColor = new Color3(0.92, 0.89, 0.8);
 
     const glassMat = new StandardMaterial("glassMat", scene);
-    glassMat.diffuseColor = new Color3(0.35, 0.5, 0.4);
-    glassMat.emissiveColor = new Color3(0.16, 0.13, 0.04);
+    glassMat.diffuseColor = new Color3(0.6, 0.75, 0.72);
+    glassMat.emissiveColor = new Color3(0.25, 0.24, 0.2);
 
     const roofMat = new StandardMaterial("roofMat", scene);
-    roofMat.diffuseColor = new Color3(0.1, 0.16, 0.12);
+    roofMat.diffuseColor = new Color3(0.45, 0.34, 0.25);
 
     const entranceMat = new StandardMaterial("entranceMat", scene);
-    entranceMat.diffuseColor = new Color3(0.08, 0.13, 0.09);
+    entranceMat.diffuseColor = new Color3(0.38, 0.32, 0.25);
 
     const pathMat = new StandardMaterial("pathMat", scene);
-    pathMat.diffuseColor = new Color3(0.35, 0.32, 0.25);
+    pathMat.diffuseColor = new Color3(0.55, 0.5, 0.42);
 
     const treeMat = new StandardMaterial("treeMat", scene);
-    treeMat.diffuseColor = new Color3(0.16, 0.35, 0.22);
+    treeMat.diffuseColor = new Color3(0.34, 0.55, 0.34);
 
     const trunkMat = new StandardMaterial("trunkMat", scene);
     trunkMat.diffuseColor = new Color3(0.4, 0.25, 0.15);

@@ -19,9 +19,9 @@
   top: 24px;
   left: 24px;
   padding: 14px 22px;
-  border: 1px solid rgba(212, 175, 55, 0.22);
+  border: 1px solid var(--border-glass);
   border-radius: var(--radius-md);
-  background: rgba(5, 16, 11, 0.75);
+  background: rgba(255, 253, 248, 0.85);
   color: var(--text);
   font-size: 0.92rem;
   font-weight: 600;
@@ -29,13 +29,13 @@
   cursor: pointer;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+  box-shadow: 0 8px 32px rgba(74, 58, 30, 0.18);
   transition: background-color var(--transition), border-color var(--transition);
 }
 
 .room-back:hover {
   border-color: var(--accent);
-  background: rgba(5, 16, 11, 0.92);
+  background: #fffdf8;
 }
 
 .room-hint {
@@ -50,7 +50,7 @@
   padding: 10px 18px;
   border: 1px solid var(--border-glass);
   border-radius: var(--radius-pill);
-  background: rgba(5, 18, 12, 0.65);
+  background: rgba(255, 253, 248, 0.78);
   color: var(--text);
   font-size: 0.82rem;
   font-weight: 600;
@@ -78,10 +78,10 @@
   padding: 26px;
   border: 1px solid var(--border-glass);
   border-radius: var(--radius-lg);
-  background: rgba(5, 16, 11, 0.88);
+  background: rgba(255, 253, 248, 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 24px 60px rgba(74, 58, 30, 0.22);
 }
 
 .room-panel__header {
