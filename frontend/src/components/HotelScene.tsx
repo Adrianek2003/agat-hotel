@@ -254,6 +254,9 @@ function HotelScene({ onBack, onBook, onViewRoom }: Props) {
       82,
     );
     signTexture.update();
+    // Ściana +Z sześcianu ma odwróconą współrzędną V — korygujemy tekst.
+    signTexture.vScale = -1;
+    signTexture.vOffset = 1;
 
     const signMat = new StandardMaterial("signMat", scene);
     signMat.diffuseTexture = signTexture;
