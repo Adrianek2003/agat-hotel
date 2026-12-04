@@ -659,6 +659,18 @@ function RoomScene({ room, backLabel, onBack, onBook }: Props) {
       false,
       true,
     );
+    addBox(
+      "wallFront",
+      width,
+      height,
+      wallThickness,
+      0,
+      height / 2,
+      frontZ + wallThickness / 2,
+      wallMaterial,
+      false,
+      true,
+    );
 
     addBox(
       "backBaseboard",
@@ -692,6 +704,18 @@ function RoomScene({ room, backLabel, onBack, onBook }: Props) {
       rightX - 0.03,
       0.06,
       0,
+      darkWoodMaterial,
+      false,
+      true,
+    );
+    addBox(
+      "frontBaseboard",
+      width,
+      0.12,
+      0.06,
+      0,
+      0.06,
+      frontZ - 0.03,
       darkWoodMaterial,
       false,
       true,
