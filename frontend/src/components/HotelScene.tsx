@@ -254,7 +254,9 @@ function HotelScene({ onBack, onBook, onViewRoom }: Props) {
       82,
     );
     signTexture.update();
-    // Ściana +Z sześcianu ma odwróconą współrzędną V — korygujemy tekst.
+    // Ściana +Z sześcianu ma odwrócone obie osie UV — obracamy tekst o 180°.
+    signTexture.uScale = -1;
+    signTexture.uOffset = 1;
     signTexture.vScale = -1;
     signTexture.vOffset = 1;
 
